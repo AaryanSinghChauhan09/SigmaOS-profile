@@ -3,7 +3,7 @@ name = "sigmaos-profile"
 version = "0.1.0"
 edition = "2021"
 description = "System profiling tool for SigmaOS"
-license = "MIT"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-profile"
 
 [dependencies]
