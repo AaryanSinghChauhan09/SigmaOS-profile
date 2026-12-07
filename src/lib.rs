@@ -65,6 +65,12 @@ impl SystemProfile {
     }
 }
 
+impl Default for SystemProfile {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// System profiler.
 #[derive(Debug, Clone, Default)]
 pub struct SystemProfiler {
@@ -113,10 +119,8 @@ impl SystemProfiler {
         let mut model = String::new();
         let mut cores = 0;
         for line in content.lines() {
-            if line.starts_with("model name") {
-                if model.is_empty() {
-                    model = line.split(':').nth(1).unwrap_or("").trim().to_string();
-                }
+            if line.starts_with("model name") && model.is_empty() {
+                model = line.split(':').nth(1).unwrap_or("").trim().to_string();
             }
             if line.starts_with("processor") {
                 cores += 1;
@@ -172,7 +176,7 @@ impl SystemProfiler {
             .unwrap_or_else(|_| ("unknown".to_string(), 0));
         profile.cpu_model = cpu_model;
         profile.cpu_cores = cores;
-        let (total, avail) = self.get_memory_info().unwrap_or_else(|_| (0, 0));
+        let (total, avail) = self.get_memory_info().unwrap_or((0, 0));
         profile.total_memory_mb = total;
         profile.available_memory_mb = avail;
         profile.uptime_seconds = self.get_uptime().unwrap_or(0);
