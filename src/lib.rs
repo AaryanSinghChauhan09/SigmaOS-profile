@@ -12,6 +12,7 @@ pub enum ProfileError {
     FileNotFound(String),
     ParseError(String),
     PermissionDenied,
+    Io(String),
 }
 
 impl fmt::Display for ProfileError {
@@ -20,6 +21,7 @@ impl fmt::Display for ProfileError {
             Self::FileNotFound(p) => write!(f, "file not found: {p}"),
             Self::ParseError(m) => write!(f, "parse error: {m}"),
             Self::PermissionDenied => write!(f, "permission denied"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -165,6 +167,25 @@ impl SystemProfiler {
         Ok(uptime as u64)
     }
 
+    /// Total/used bytes of the filesystem hosting `/` via `df -B1`.
+    pub fn get_disk_info(&mut self) -> Result<(u64, u64), ProfileError> {
+        let out = std::process::Command::new("df")
+            .args(["-B1", "--output=size,used", "/"])
+            .output()
+            .map_err(|e| ProfileError::Io(e.to_string()))?;
+        let text = String::from_utf8_lossy(&out.stdout);
+        // Skip header; first data row: " size used /"
+        for line in text.lines().skip(1) {
+            let cols: Vec<&str> = line.split_whitespace().collect();
+            if cols.len() >= 2 {
+                let total = cols[0].parse::<u64>().unwrap_or(0);
+                let used = cols[1].parse::<u64>().unwrap_or(0);
+                return Ok((total, used));
+            }
+        }
+        Err(ProfileError::ParseError("df output empty".into()))
+    }
+
     pub fn collect_profile(&mut self) -> Result<SystemProfile, ProfileError> {
         let mut profile = SystemProfile::new();
         profile.os_name = self.get_os_name().unwrap_or_else(|_| "Unknown".to_string());
@@ -180,6 +201,9 @@ impl SystemProfiler {
         profile.total_memory_mb = total;
         profile.available_memory_mb = avail;
         profile.uptime_seconds = self.get_uptime().unwrap_or(0);
+        let (dt, du) = self.get_disk_info().unwrap_or((0, 0));
+        profile.disk_total_gb = dt / (1024 * 1024 * 1024);
+        profile.disk_used_gb = du / (1024 * 1024 * 1024);
         Ok(profile)
     }
 }
