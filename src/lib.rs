@@ -90,7 +90,10 @@ impl SystemProfiler {
         let content = self.read_file("/etc/os-release")?;
         for line in content.lines() {
             if line.starts_with("NAME=") {
-                return Ok(line.trim_start_matches("NAME=").trim_matches('"').to_string());
+                return Ok(line
+                    .trim_start_matches("NAME=")
+                    .trim_matches('"')
+                    .to_string());
             }
         }
         Ok("Unknown".to_string())
@@ -98,7 +101,11 @@ impl SystemProfiler {
 
     pub fn get_kernel_version(&mut self) -> Result<String, ProfileError> {
         let content = self.read_file("/proc/version")?;
-        Ok(content.split_whitespace().nth(2).unwrap_or("unknown").to_string())
+        Ok(content
+            .split_whitespace()
+            .nth(2)
+            .unwrap_or("unknown")
+            .to_string())
     }
 
     pub fn get_cpu_info(&mut self) -> Result<(String, usize), ProfileError> {
@@ -124,10 +131,20 @@ impl SystemProfiler {
         let mut available = 0u64;
         for line in content.lines() {
             if line.starts_with("MemTotal:") {
-                total = line.split_whitespace().nth(1).unwrap_or("0").parse().unwrap_or(0);
+                total = line
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap_or("0")
+                    .parse()
+                    .unwrap_or(0);
             }
             if line.starts_with("MemAvailable:") {
-                available = line.split_whitespace().nth(1).unwrap_or("0").parse().unwrap_or(0);
+                available = line
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap_or("0")
+                    .parse()
+                    .unwrap_or(0);
             }
         }
         Ok((total / 1024, available / 1024)) // Convert KB to MB
@@ -135,15 +152,24 @@ impl SystemProfiler {
 
     pub fn get_uptime(&mut self) -> Result<u64, ProfileError> {
         let content = self.read_file("/proc/uptime")?;
-        let uptime = content.split_whitespace().next().unwrap_or("0").parse().unwrap_or(0);
+        let uptime = content
+            .split_whitespace()
+            .next()
+            .unwrap_or("0")
+            .parse()
+            .unwrap_or(0);
         Ok(uptime as u64)
     }
 
     pub fn collect_profile(&mut self) -> Result<SystemProfile, ProfileError> {
         let mut profile = SystemProfile::new();
         profile.os_name = self.get_os_name().unwrap_or_else(|_| "Unknown".to_string());
-        profile.kernel_version = self.get_kernel_version().unwrap_or_else(|_| "unknown".to_string());
-        let (cpu_model, cores) = self.get_cpu_info().unwrap_or_else(|_| ("unknown".to_string(), 0));
+        profile.kernel_version = self
+            .get_kernel_version()
+            .unwrap_or_else(|_| "unknown".to_string());
+        let (cpu_model, cores) = self
+            .get_cpu_info()
+            .unwrap_or_else(|_| ("unknown".to_string(), 0));
         profile.cpu_model = cpu_model;
         profile.cpu_cores = cores;
         let (total, avail) = self.get_memory_info().unwrap_or_else(|_| (0, 0));
