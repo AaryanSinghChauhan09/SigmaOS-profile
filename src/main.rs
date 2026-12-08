@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-profile — system profiler CLI.
 //!
 //! Commands:

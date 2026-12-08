@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! System profiling tool for SigmaOS.
 //!
 //! Collects and displays system information: CPU, memory, disk, OS, and hardware.
