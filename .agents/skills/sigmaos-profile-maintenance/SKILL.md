@@ -1,6 +1,6 @@
 ---
 name: sigmaos-profile-maintenance
-description: Maintain SigmaOS-profile (system): System profiling tool collecting CPU, memory, disk, OS, and hardware information
+description: "Maintain SigmaOS-profile (system): System profiling tool collecting CPU, memory, disk, OS, and hardware information"
 ---
 
 # SigmaOS-profile Maintenance & Parity Skill
