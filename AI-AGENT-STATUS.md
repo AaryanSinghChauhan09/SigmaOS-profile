@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-profile
 - **Description:** System profiling tool collecting CPU, memory, disk, OS, and hardware information
-- **Implementation:** Rust crate — 2 source file(s), ~354 LOC
+- **Implementation:** Rust — 3 source file(s), ~372 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** docs: sync generated status/readme from fleet state (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
