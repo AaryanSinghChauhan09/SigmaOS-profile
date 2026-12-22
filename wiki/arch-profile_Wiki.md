@@ -4,7 +4,7 @@ System profiling tool collecting CPU, memory, disk, OS, and hardware information
 
 ## Component contract
 
-- **Provides:** system-profiling, hardware-info, system-metrics
+- **Provides:** `system-profiling`, `hardware-info`, `system-metrics`
 - **Maturity:** Implemented
 - **Language:** rust
 
